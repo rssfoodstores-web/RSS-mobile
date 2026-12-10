@@ -28,25 +28,25 @@ const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((wor
 const time = (value: string) => new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const day = (value: string) => new Date(value).toLocaleDateString([], { month: 'short', day: 'numeric' });
 
-export function MerchantMessages({ userId, initialOrder }: { userId: string; initialOrder: string | null }) {
+export function MerchantMessages({ userId, initialOrder, role = 'merchant' }: { userId: string; initialOrder: string | null; role?: 'merchant' | 'rider' }) {
   const [selected, setSelected] = useState(initialOrder);
   const [query, setQuery] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const load = useCallback(async () => {
-    const results = await backend().rpc('list_order_chat_threads').eq('merchant_id', userId);
+    const results = await backend().rpc('list_order_chat_threads').eq(role === 'merchant' ? 'merchant_id' : 'rider_id', userId);
     return ((merchantResult(results) ?? []) as Thread[]).filter((thread) => thread.accessible_channels?.length)
       .sort((a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
-  }, [userId]);
+  }, [role, userId]);
   const inbox = usePublicData(load, []);
   const refresh = useRef(inbox.retry);
   useEffect(() => { refresh.current = inbox.retry; }, [inbox.retry]);
   useEffect(() => {
     const db = backend();
-    const updates = db.channel('merchant-inbox-' + userId).on('postgres_changes', {
+    const updates = db.channel(role + '-inbox-' + userId).on('postgres_changes', {
       event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId,
     }, () => refresh.current()).subscribe();
     return () => { void db.removeChannel(updates); };
-  }, [userId]);
+  }, [role, userId]);
   const selectedThread = inbox.data.find((thread) => thread.order_id === selected);
   const unread = inbox.data.filter((thread) => thread.unread_count > 0).length;
   const search = query.trim().toLowerCase().replace(/^#/, '');

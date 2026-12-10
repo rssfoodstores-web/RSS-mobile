@@ -5,7 +5,7 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { Component, useCallback, useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Alert, AppState, Linking, Platform, StyleSheet } from 'react-native';
-import { WorkspaceMessages } from './AgentDashboard';
+import { MerchantMessages } from './MerchantMessages';
 import { backend, message, money } from './backend';
 import { MerchantReferrals } from './MerchantStore';
 import { DeviceAccessGate } from './DeviceAccessGate';
@@ -301,7 +301,7 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
       <RiderEarnings userId={userId} openProfile={openProfile} openDeliveries={() => navigate('Deliveries')}
         openWallet={() => router.push({ pathname: '/role-wallet', params: { type: 'rider' } })} />
     </DeviceAccessGate> : null}
-    {screen === 'Messages' ? <WorkspaceMessages role="rider" userId={userId} initialOrder={chatId} scrollToTop={scrollToTop} /> : null}
+    {screen === 'Messages' ? <MerchantMessages role="rider" userId={userId} initialOrder={chatId} /> : null}
     {screen === 'Referrals' ? <MerchantReferrals /> : null}
   </>;
 }
