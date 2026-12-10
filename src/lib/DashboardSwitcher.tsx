@@ -58,6 +58,7 @@ export function DashboardSwitcher({ items, current, error, retry, compact, fromP
 }) {
   const [open, setOpen] = useState(false);
   if (!items?.length && !error) return null;
+  const showRolePill = rolePill || compact;
   function select(role?: WorkspaceRole) {
     setOpen(false);
     if (fromProfile) router.dismissTo(workspaceRoute(current));
@@ -66,7 +67,7 @@ export function DashboardSwitcher({ items, current, error, retry, compact, fromP
 
   return <View style={compact && !error ? switcher.compact : styles.card}>
     {!compact ? <Text style={styles.label}>{current ? workspaceNames[current] : 'Customer'} dashboard</Text> : null}
-    {items?.length ? rolePill ? <Pressable accessibilityRole="button" accessibilityLabel="Switch workspace"
+    {items?.length ? showRolePill ? <Pressable accessibilityRole="button" accessibilityLabel="Switch workspace"
       accessibilityState={{ expanded: open }} onPress={() => setOpen(true)} style={switcher.rolePill}>
       <Ionicons name="swap-horizontal" size={17} color="#853d0e" />
       <Text style={styles.link}>{current ? workspaceNames[current] : 'Customer'}</Text>
