@@ -178,7 +178,7 @@ export function Catalog({ initialMode = 'retail' }: { initialMode?: 'retail' | '
         placement={pathname.startsWith('/wholesale') ? 'wholesale_banner' : 'retail_banner'} onError={showPromotionError} /> : null}
       {promotionError ? <Text accessibilityRole="alert" style={styles.error}>{promotionError}</Text> : null}
       {!query && !category ? <PlacedPromotions campaigns={campaigns} placement="home_hero" onError={showPromotionError} fallback={<View style={shop.heroCard}>
-        <Image source={hero ? { uri: hero.media_url } : require('../../assets/storefront-hero.png')}
+        <Image source={hero ? { uri: hero.media_url } : require('../../assets/storefront-hero.jpg')}
           resizeMode="cover" style={shop.hero} accessibilityIgnoresInvertColors />
         <View style={shop.heroCopy}>
           <Text style={shop.heroTitle}>{hero?.title ?? 'Fresh & Healthy Organic Food'}</Text>
