@@ -28,12 +28,12 @@ const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((wor
 const time = (value: string) => new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const day = (value: string) => new Date(value).toLocaleDateString([], { month: 'short', day: 'numeric' });
 
-export function MerchantMessages({ userId, initialOrder, role = 'merchant' }: { userId: string; initialOrder: string | null; role?: 'merchant' | 'rider' }) {
+export function MerchantMessages({ userId, initialOrder, role = 'merchant' }: { userId: string; initialOrder: string | null; role?: 'merchant' | 'rider' | 'agent' }) {
   const [selected, setSelected] = useState(initialOrder);
   const [query, setQuery] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const load = useCallback(async () => {
-    const results = await backend().rpc('list_order_chat_threads').eq(role === 'merchant' ? 'merchant_id' : 'rider_id', userId);
+    const results = await backend().rpc('list_order_chat_threads').eq(role === 'merchant' ? 'merchant_id' : role === 'rider' ? 'rider_id' : 'agent_id', userId);
     return ((merchantResult(results) ?? []) as Thread[]).filter((thread) => thread.accessible_channels?.length)
       .sort((a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
   }, [role, userId]);

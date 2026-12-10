@@ -10,6 +10,7 @@ import { Alert, Linking, StyleSheet } from 'react-native';
 import { backend, message, money } from './backend';
 import { usePublicData } from './publicPages';
 import { Button, Field, styles } from './ui';
+import { MerchantMessages } from './MerchantMessages';
 
 const tabs = ['Overview', 'Orders', 'Messages', 'Pricing', 'History'] as const;
 const closed = ['completed', 'delivered', 'disputed', 'refunded', 'cancelled'];
@@ -370,7 +371,7 @@ export function AgentDashboard({ userId, scrollToTop, openProfile, workspaceSwit
         {input.notes ? <Text style={styles.body}>{input.notes}</Text> : null}
       </View>)}
     </> : null}
-    {tab === 'Messages' ? <WorkspaceMessages role="agent" userId={userId} initialOrder={chatOrder} scrollToTop={scrollToTop} /> : null}
+    {tab === 'Messages' ? <MerchantMessages role="agent" userId={userId} initialOrder={chatOrder} /> : null}
     {data && (tab === 'Orders' || tab === 'History' || tab === 'Pricing') ? <View style={styles.row}>
       {page > 0 ? <Button title="Previous page" secondary action={() => { setPage(page - 1); setOrder(null); }} /> : null}
       {(tab === 'Pricing' ? data.products.length : data.orders.length) === 30
