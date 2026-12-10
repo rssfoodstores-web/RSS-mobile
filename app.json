@@ -5,6 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/rss-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#fff8f1"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "ng.com.myrss.foods"

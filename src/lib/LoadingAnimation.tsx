@@ -1,6 +1,6 @@
 import { View } from './themedNative';
 import LottieView from 'lottie-react-native';
-import { StyleSheet } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 
 const animations = {
   storefront: require('../../assets/loading-store.json'),
@@ -19,12 +19,14 @@ export function LoadingAnimation({ label = 'Loading', variant = 'storefront', si
   return (
     <View style={[styles.container, fullScreen && styles.fullScreen]} accessible accessibilityRole="progressbar"
       accessibilityLabel={label} accessibilityState={{ busy: true }}>
+      <Image source={require('../../assets/rss-logo.png')} accessibilityLabel="RSS Foods" resizeMode="contain" style={styles.logo} />
       <LottieView source={animations[variant]} autoPlay loop style={{ width: size, height: size }} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', justifyContent: 'center' },
+  container: { alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#fff8f1' },
   fullScreen: { flex: 1 },
+  logo: { width: 150, height: 66 },
 });
