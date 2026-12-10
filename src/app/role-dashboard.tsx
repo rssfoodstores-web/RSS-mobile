@@ -44,7 +44,8 @@ function Workspace({ userId, role }: { userId: string; role?: string }) {
     <Stack.Screen options={{ headerShown: selected.id !== 'rider', title: selected.title + ' dashboard', headerRight: () =>
       <Pressable accessibilityRole="button" hitSlop={10} onPress={openProfile}><Text style={styles.link}>Profile</Text></Pressable>,
     }} />
-    <DashboardSwitcher key={selected.id} current={selected.id} compact={selected.status === 'approved'} {...dashboards} />
+    {!(selected.id === 'rider' && selected.status === 'approved') ?
+      <DashboardSwitcher key={selected.id} current={selected.id} compact={selected.status === 'approved'} {...dashboards} /> : null}
     {selected.id === 'agent' && selected.status === 'approved' ? <AgentDashboard userId={userId}
       scrollToTop={() => scroll.current?.scrollTo({ y: 0, animated: true })} openProfile={openProfile} />
       : selected.id === 'rider' && selected.status === 'approved' ? <RiderDashboard userId={userId}
