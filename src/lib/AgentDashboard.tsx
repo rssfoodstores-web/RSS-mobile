@@ -358,10 +358,16 @@ export function AgentDashboard({ userId, scrollToTop, openProfile, workspaceSwit
         selected={Boolean(order && groupId(order) === groupId(items[0]))} onPress={() => selectOrder(items[0])} />)}
     </> : null}
     {tab === 'Pricing' && data ? <>
+      <View style={agent.pricingHero}>
+        <Text style={agent.eyebrow}>MARKET PRICE SURVEY</Text>
+        <Text style={agent.pricingTitle}>Help merchants price with confidence.</Text>
+        <Text style={agent.pricingBody}>Review the merchant’s base price, enter the current market price, and add a short note when context matters.</Text>
+      </View>
       <View style={agent.metrics}>
         <Metric title="Awaiting your input on this page" value={data.products.filter((item) => !submittedProducts.has(item.id)).length} icon="pricetag-outline" />
         <Metric title="Recent submissions today" value={data.inputs.filter((item) => new Date(item.created_at).toDateString() === new Date().toDateString()).length} icon="checkmark-circle-outline" />
       </View>
+      <Text style={styles.label}>Products awaiting your input</Text>
       {!data.products.length && !loading ? <Text style={styles.body}>No products awaiting survey pricing.</Text> : null}
       {data.products.map((product) => <AgentPrice key={product.id} product={product} latest={data.inputs.find((input) => input.product_id === product.id)} userId={userId} busy={busy} run={run} />)}
       <Text style={styles.label}>Recent price submissions</Text>
@@ -403,7 +409,7 @@ function AgentPrice({ product, latest, userId, busy, run }: { product: { id: str
     {latest?.notes ? <Text style={styles.body}>Latest note: {latest.notes}</Text> : null}
     <Field placeholder="Market price in naira" accessibilityLabel="Market price in naira" keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
     <Field placeholder="Survey notes (optional)" accessibilityLabel="Survey notes" maxLength={500} value={notes} onChangeText={setNotes} />
-    <Button title="Submit market price" disabled={busy || !amount.trim()} action={() => {
+    <Button title={latest ? 'Update market price' : 'Save market price'} disabled={busy || !amount.trim()} action={() => {
       setSaved(false);
       void run(async () => {
         const kobo = Math.round(Number(amount) * 100);
@@ -492,6 +498,9 @@ const agent = StyleSheet.create({
   eyebrow: { color: '#ffb56f', fontSize: 11, fontWeight: '800', letterSpacing: 1.3 },
   heroTitle: { color: 'white', fontSize: 26, fontWeight: '800', marginVertical: 3 },
   heroBody: { color: '#e2ddef', fontSize: 14, lineHeight: 20 },
+  pricingHero: { backgroundColor: '#fff1e2', borderRadius: 18, padding: 17, gap: 6 },
+  pricingTitle: { color: '#282045', fontSize: 22, lineHeight: 27, fontWeight: '800' },
+  pricingBody: { color: '#645a70', fontSize: 14, lineHeight: 20 },
   tabs: { flexDirection: 'row', backgroundColor: '#f5f2fa', padding: 4, borderRadius: 15 },
   tab: { flex: 1, minHeight: 51, alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 11 },
   activeTab: { backgroundColor: '#ffead8' },
