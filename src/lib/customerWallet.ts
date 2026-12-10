@@ -127,13 +127,13 @@ export async function verifyBank(bank: Bank, accountNumber: string) {
   return String(data.accountName);
 }
 
-export async function reserveWithdrawal(walletId: string, bank: Bank, accountNumber: string, amount: number) {
+export async function reserveWithdrawal(walletId: string, bank: Bank, accountNumber: string, amount: number, walletLabel = 'Customer') {
   await verifyBank(bank, accountNumber);
   const { randomUUID } = await import('expo-crypto');
   const reference = 'WIT-' + randomUUID();
   const { data, error } = await backend().rpc('initiate_wallet_withdrawal', {
     p_wallet_id: walletId, amount_kobo: amount, bank_code: bank.code, account_number: accountNumber,
-    bank_name: bank.name, reference, description: 'Customer wallet withdrawal to ' + bank.name,
+    bank_name: bank.name, reference, description: walletLabel + ' wallet withdrawal to ' + bank.name,
   });
   if (error) throw error;
   if (!data?.success) throw new Error(data?.error ?? 'Could not prepare withdrawal.');

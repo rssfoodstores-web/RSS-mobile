@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from './themedNative';
 import { useWorkspaceBack, useWorkspaceSections } from './workspaceNavigation';
+import { router } from 'expo-router';
 import { DeviceAccessGate } from './DeviceAccessGate';
 import * as Location from 'expo-location';
 import * as Crypto from 'expo-crypto';
@@ -144,7 +145,7 @@ export function AgentDashboard({ userId, scrollToTop, openProfile }: {
       : orders.in('status', active);
     const [rows, wallet, work, commissions, products, inputs] = await Promise.all([
       tab === 'Overview' || tab === 'Orders' || tab === 'History' ? orders.order('created_at', { ascending: false }).range(page * 30, page * 30 + 29) : null,
-      tab === 'Overview' ? db.from('wallets').select('balance').eq('type', 'agent').eq('owner_id', userId).maybeSingle() : null,
+      tab === 'Overview' ? db.from('wallets').select('id,balance').eq('type', 'agent').eq('owner_id', userId).maybeSingle() : null,
       tab === 'Overview' ? db.from('agent_work_settings').select('latitude,longitude,accuracy_metres,on_duty').eq('agent_id', userId).maybeSingle() : null,
       tab === 'Overview' ? db.from('orders').select('order_financials(agent_fee_total_kobo,settlement_status)').eq('assigned_agent_id', userId).limit(100) : null,
       tab === 'Pricing' || tab === 'Overview' ? db.from('products').select('id,name,price,created_at,merchant:merchant_id(full_name)').eq('status', 'pending').order('created_at', { ascending: false }).range(page * 30, page * 30 + (tab === 'Overview' ? 7 : 29)) : null,
@@ -292,6 +293,7 @@ export function AgentDashboard({ userId, scrollToTop, openProfile }: {
       <DeviceAccessGate label="Agent earnings" autoPrompt={false}>
         <View style={agent.metrics}>
         <Metric title="Agent wallet" value={data.wallet ? money(data.wallet.balance) : 'Unavailable'} icon="wallet-outline" />
+        {data.wallet ? <Button title="Withdraw to bank" action={() => router.push({ pathname: '/role-wallet', params: { type: 'agent' } })} /> : null}
         <Metric title="Recent settled commissions" value={money(data.commissions.reduce((total, row) =>
           total + related(row.order_financials).reduce((sum, item) => sum + (item.settlement_status === 'completed' ? item.agent_fee_total_kobo ?? 0 : 0), 0), 0))} icon="cash-outline" />
         </View>

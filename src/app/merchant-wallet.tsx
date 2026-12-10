@@ -1,6 +1,6 @@
 import { Text, View } from '../lib/themedNative';
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useCallback } from 'react';
 import { StyleSheet } from 'react-native';
 import { backend, money } from '../lib/backend';
@@ -63,6 +63,7 @@ function MerchantWalletDetails({ userId }: { userId: string }) {
         <Text style={walletStyle.amount}>{data.wallet ? money(data.wallet.balance) : 'Wallet unavailable'}</Text>
         <Text style={walletStyle.label}>Settled store payouts are credited here.</Text>
       </View>
+      <Button title="Withdraw to bank" action={() => router.push({ pathname: '/role-wallet', params: { type: 'merchant' } })} />
       <Text accessibilityRole="header" style={styles.label}>Recent wallet activity</Text>
       {data.activityError ? <Text accessibilityRole="alert" style={styles.error}>Some wallet activity couldn’t load. Try refreshing.</Text> : null}
       {!data.entries.length && !data.activityError ? <View style={styles.card}><Text style={styles.body}>No merchant wallet activity yet.</Text></View>

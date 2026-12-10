@@ -33,6 +33,7 @@ function Navigation() {
           <Stack.Screen name="wallet" options={{ title: 'Wallet & gift cards' }} />
           <Stack.Screen name="affiliate" options={{ title: 'Affiliate' }} />
           <Stack.Screen name="merchant-wallet" options={{ title: 'Merchant wallet' }} />
+          <Stack.Screen name="role-wallet" options={{ title: 'Role wallet' }} />
           <Stack.Screen name="role-dashboard" options={{ title: 'Dashboard', headerBackVisible: false, gestureEnabled: false }} />
           <Stack.Screen name="about" options={{ title: 'About RSS Foods' }} />
           <Stack.Screen name="contact" options={{ title: 'Contact and support' }} />

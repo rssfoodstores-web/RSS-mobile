@@ -2,7 +2,7 @@ import { Pressable, Text, View } from './themedNative';
 import { useWorkspaceBack, useWorkspaceSections } from './workspaceNavigation';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Component, useCallback, useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Alert, AppState, Linking, Platform, StyleSheet } from 'react-native';
 import { WorkspaceMessages } from './AgentDashboard';
@@ -298,7 +298,8 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
       </View>
     </> : null}
     {screen === 'Overview' ? <DeviceAccessGate label="Rider earnings" autoPrompt={false}>
-      <RiderEarnings userId={userId} openProfile={openProfile} openDeliveries={() => navigate('Deliveries')} />
+      <RiderEarnings userId={userId} openProfile={openProfile} openDeliveries={() => navigate('Deliveries')}
+        openWallet={() => router.push({ pathname: '/role-wallet', params: { type: 'rider' } })} />
     </DeviceAccessGate> : null}
     {screen === 'Messages' ? <WorkspaceMessages role="rider" userId={userId} initialOrder={chatId} scrollToTop={scrollToTop} /> : null}
     {screen === 'Referrals' ? <MerchantReferrals /> : null}
@@ -434,7 +435,7 @@ function Call({ name, phone }: { name: string; phone?: string | null }) {
   }} />;
 }
 
-function RiderEarnings({ userId, openProfile, openDeliveries }: { userId: string; openProfile: () => void; openDeliveries: () => void }) {
+function RiderEarnings({ userId, openProfile, openDeliveries, openWallet }: { userId: string; openProfile: () => void; openDeliveries: () => void; openWallet: () => void }) {
   const load = useCallback(() => loadRiderEarnings(userId), [userId]);
   const { data, loading, error, retry } = usePublicData(load, null);
   return <>
@@ -456,6 +457,7 @@ function RiderEarnings({ userId, openProfile, openDeliveries }: { userId: string
         <View style={rider.between}><Text style={styles.label}>Rider wallet balance</Text><Text style={rider.pill}>Available</Text></View>
         <Text style={styles.heading}>{payout(data.balance)}</Text>
         <Text style={styles.body}>Your settled rider earnings. Last 7 days earned {payout(data.weekEarnings)}.</Text>
+        <Button title="Withdraw to bank" action={openWallet} />
       </View>
       <View style={styles.card}>
         <Text style={styles.label}>Delivery history</Text>
