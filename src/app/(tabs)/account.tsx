@@ -107,6 +107,8 @@ function AccountDetails({ userId, fallbackName, contact }: { userId: string; fal
     <Text accessibilityRole="header" style={styles.label}>Account settings</Text>
     <View style={account.group}>
       <AccountLink title="Personal details" detail="Edit your name, phone and sign-in settings" icon="person-outline" action={() => router.push('/profile')} />
+      <AccountLink title="Wallet & gift cards" detail="Manage your customer wallet and gift cards" icon="wallet-outline" action={() => router.push('/wallet')} />
+      <AccountLink title="Affiliate link" detail="Share RSS Foods and view your referral activity" icon="link-outline" action={() => router.push('/affiliate')} />
       {dashboards.canRegisterRole ? <AccountLink title="Register for a role" detail="Apply as a merchant, rider or agent" icon="briefcase-outline" action={() => router.push('/register-role')} /> : null}
     </View>
     {profileError ? <Text accessibilityRole="alert" style={styles.error}>{profileError}</Text> : null}
