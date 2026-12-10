@@ -5,7 +5,7 @@ import { DeviceAccessGate } from './DeviceAccessGate';
 import * as Location from 'expo-location';
 import * as Crypto from 'expo-crypto';
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Linking, StyleSheet } from 'react-native';
 import { backend, message, money } from './backend';
 import { usePublicData } from './publicPages';
@@ -122,8 +122,8 @@ function MerchantProgress({ order }: { order: Order }) {
     style={agent.progress}>{milestones.map((name, index) => <View key={name} style={[agent.progressStep, index < stage && agent.progressComplete]} />)}</View>;
 }
 
-export function AgentDashboard({ userId, scrollToTop, openProfile }: {
-  userId: string; scrollToTop: () => void; openProfile: () => void;
+export function AgentDashboard({ userId, scrollToTop, openProfile, workspaceSwitcher }: {
+  userId: string; scrollToTop: () => void; openProfile: () => void; workspaceSwitcher: ReactNode;
 }) {
   const sections = useWorkspaceSections<typeof tabs[number]>('Overview');
   const tab = sections.section;
@@ -245,11 +245,13 @@ export function AgentDashboard({ userId, scrollToTop, openProfile }: {
     {order || sections.previous ? <Button title={order ? 'Back to ' + tab : 'Back to ' + sections.previous}
       secondary disabled={busy} action={goBack} /> : null}
     <View style={agent.hero}>
-      <View style={agent.heroIcon}><Ionicons name={tabIcons[tab]} size={24} color="#ffb56f" /></View>
-      <View style={agent.flex}>
-        <Text style={agent.eyebrow}>AGENT WORKSPACE</Text>
-        <Text style={agent.heroTitle}>{tab === 'Overview' ? 'Operations overview' : tab}</Text>
-        <Text style={agent.heroBody}>{tabCopy[tab]}</Text>
+      <View style={agent.workspaceHeader}><View style={agent.workspaceName}><Ionicons name="grid-outline" size={18} color="#ffb56f" /><Text style={agent.eyebrow}>AGENT WORKSPACE</Text></View>{workspaceSwitcher}</View>
+      <View style={agent.heroContent}>
+        <View style={agent.heroIcon}><Ionicons name={tabIcons[tab]} size={24} color="#ffb56f" /></View>
+        <View style={agent.flex}>
+          <Text style={agent.heroTitle}>{tab === 'Overview' ? 'Operations overview' : tab}</Text>
+          <Text style={agent.heroBody}>{tabCopy[tab]}</Text>
+        </View>
       </View>
     </View>
     <View accessibilityRole="tablist" style={agent.tabs}>{tabs.map((name) => <Pressable key={name} accessibilityRole="tab"
@@ -481,6 +483,9 @@ function AgentOrderDetails({ order, userId, onSelect }: { order: Order; userId: 
 
 const agent = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, backgroundColor: '#211b43', padding: 19, borderRadius: 22 },
+  workspaceHeader: { position: 'absolute', top: 14, left: 19, right: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  workspaceName: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  heroContent: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingTop: 34 },
   heroIcon: { backgroundColor: '#3b305d', borderRadius: 14, padding: 11 },
   flex: { flex: 1 },
   eyebrow: { color: '#ffb56f', fontSize: 11, fontWeight: '800', letterSpacing: 1.3 },
