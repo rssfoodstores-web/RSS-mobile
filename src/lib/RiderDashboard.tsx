@@ -187,9 +187,11 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
 
   return <>
     {sections.previous ? <Button title={'Back to ' + sections.previous} secondary action={goBack} /> : null}
-    <View style={rider.workspace}>{workspaceSwitcher}</View>
     <View style={rider.hero}>
-      <Text style={rider.eyebrow}>RIDER WORKSPACE</Text>
+      <View style={rider.workspaceHeader}>
+        <View style={rider.workspaceName}><Ionicons name="bicycle-outline" size={18} color="#ffbc86" /><Text style={rider.eyebrow}>RIDER WORKSPACE</Text></View>
+        {workspaceSwitcher}
+      </View>
       <Text style={rider.title}>{screen === 'Deliveries' ? 'Delivery queue' : screen}</Text>
       <Text style={rider.subtitle}>{screen === 'Deliveries' ? 'Find nearby requests and manage each handoff.'
         : screen === 'Overview' ? 'Track completed deliveries and earnings.' : screen === 'Messages' ? 'Stay in touch with your order team.' : 'Share your affiliate link.'}</Text>
@@ -432,7 +434,8 @@ function RiderEarnings({ userId, openProfile }: { userId: string; openProfile: (
 }
 
 const rider = StyleSheet.create({
-  workspace: { flexDirection: 'row', justifyContent: 'flex-end', minHeight: 42 },
+  workspaceHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  workspaceName: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   hero: { backgroundColor: '#282045', padding: 19, borderRadius: 21, gap: 5 },
   eyebrow: { color: '#ffbc86', fontSize: 11, letterSpacing: 1.4, fontWeight: '800' },
   title: { color: 'white', fontSize: 28, fontWeight: '800' },
