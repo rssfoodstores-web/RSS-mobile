@@ -30,6 +30,7 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
   const [selection, setSelection] = useState<string | null>(null);
   const [chatId, setChatId] = useState<string | null>(null);
   const [online, setOnline] = useState(false);
+  const [availabilityBusy, setAvailabilityBusy] = useState(false);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [position, setPosition] = useState<RiderPoint | null>(null);
   const [locationError, setLocationError] = useState('');
@@ -116,7 +117,14 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
         if (!active || request !== attempt) subscription.remove();
         else watcher = subscription;
       } catch (error) {
-        if (active && request === attempt) setLocationError(message(error));
+        if (active && request === attempt) {
+          setOnline(false);
+          setPosition(null);
+          setOffers([]);
+          setLocationError(message(error));
+        }
+      } finally {
+        if (active && request === attempt) setAvailabilityBusy(false);
       }
     }
     retryLocation.current = () => { void start(); };
@@ -168,6 +176,24 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
   }
   useWorkspaceBack(goBack);
 
+  function toggleAvailability() {
+    if (availabilityBusy) return;
+    setLocationError('');
+    setOffersError('');
+    setOffers([]);
+    setPosition(null);
+    if (online) {
+      setAvailabilityBusy(true);
+      setOnline(false);
+      setLoadingOffers(false);
+      setAvailabilityBusy(false);
+      return;
+    }
+    setAvailabilityBusy(true);
+    setLoadingOffers(true);
+    setOnline(true);
+  }
+
   async function run(action: () => Promise<string | undefined>, success: string, onSuccess?: () => void) {
     if (actionLock.current) return;
     actionLock.current = true;
@@ -205,14 +231,12 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
     {screen === 'Deliveries' ? <>
       <View style={styles.card}>
         <View style={rider.between}><Text style={styles.label}>Delivery availability</Text>
-          <Text style={[rider.pill, online && position && rider.online]}>{!online ? 'Offline' : locationError ? 'Check location' : position ? 'Online' : 'Locating'}</Text>
+          <Text style={[rider.pill, online && position && rider.online]}>{availabilityBusy ? 'Starting…' : !online ? 'Offline' : locationError ? 'Check location' : position ? 'Online' : 'Locating'}</Text>
         </View>
         <Text style={styles.body}>{online ? 'Your location updates while the Rider workspace is open.' : 'Go online to share your location and find nearby deliveries.'}</Text>
         <View style={styles.row}>
-          <Button title={online ? 'Go offline' : 'Go online'} secondary={online} action={() => {
-            setLocationError(''); setOffersError(''); setOffers([]); setPosition(null);
-            setLoadingOffers(!online); setOnline(!online);
-          }} />
+          <Button title={availabilityBusy ? 'Updating…' : online ? 'Go offline' : 'Go online'} secondary={online}
+            disabled={availabilityBusy} action={toggleAvailability} />
           <Button title="Refresh deliveries" disabled={deliveries.loading} secondary action={() => {
             deliveries.retry(); refreshOffers.current?.();
           }} />
