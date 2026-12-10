@@ -6,13 +6,42 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "ng.com.myrss.foods"
     },
     "android": {
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "ng.com.myrss.foods"
     },
     "web": {
       "favicon": "./assets/rss-logo.png"
-    }
+    },
+    "scheme": "rssfoods",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow RSS Foods to use Face ID to unlock your wallet and rewards."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow RSS Foods to use your front camera for rider face verification.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow RSS Foods to use your location to set a delivery address."
+        }
+      ],
+      "expo-web-browser",
+      "@maplibre/maplibre-react-native"
+    ],
+    "icon": "./assets/rss-logo.png"
   }
 }
