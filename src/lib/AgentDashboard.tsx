@@ -12,18 +12,19 @@ import { usePublicData } from './publicPages';
 import { Button, Field, styles } from './ui';
 import { MerchantMessages } from './MerchantMessages';
 
-const tabs = ['Overview', 'Orders', 'Messages', 'Pricing', 'History'] as const;
+const tabs = ['Overview', 'Orders', 'Messages', 'Pricing', 'History', 'Wallet'] as const;
 const closed = ['completed', 'delivered', 'disputed', 'refunded', 'cancelled'];
 const active = ['awaiting_agent_acceptance', 'awaiting_merchant_confirmation', 'processing', 'ready_for_pickup',
   'out_for_delivery', 'delivery_failed', 'rescheduled', 'return_in_transit', 'disputed'];
 const dispatch = ['processing', 'ready_for_pickup', 'out_for_delivery', 'rescheduled', 'return_in_transit'];
 const tabIcons = { Overview: 'grid-outline', Orders: 'receipt-outline', Messages: 'chatbubbles-outline',
-  Pricing: 'pricetag-outline', History: 'time-outline' } as const;
+  Pricing: 'pricetag-outline', History: 'time-outline', Wallet: 'wallet-outline' } as const;
 const tabCopy = { Overview: 'See what needs attention and keep orders moving.',
   Orders: 'Review offers, follow merchant handoffs, and coordinate dispatch.',
   Messages: 'Talk to customers and your team about assigned orders.',
   Pricing: 'Submit market prices and review your surveys.',
-  History: 'Review deliveries, cancellations, disputes, and refunds.' };
+  History: 'Review deliveries, cancellations, disputes, and refunds.',
+  Wallet: 'Review settled commissions and withdraw your agent earnings.' };
 const label = (value: string | null | undefined) => value?.replaceAll('_', ' ') || 'Unknown';
 function related<T>(value: T | T[] | null | undefined): T[] {
   return value == null ? [] : Array.isArray(value) ? value : [value];
@@ -146,7 +147,7 @@ export function AgentDashboard({ userId, scrollToTop, openProfile, workspaceSwit
       : orders.in('status', active);
     const [rows, wallet, work, commissions, products, inputs] = await Promise.all([
       tab === 'Overview' || tab === 'Orders' || tab === 'History' ? orders.order('created_at', { ascending: false }).range(page * 30, page * 30 + 29) : null,
-      tab === 'Overview' ? db.from('wallets').select('id,balance').eq('type', 'agent').eq('owner_id', userId).maybeSingle() : null,
+      tab === 'Overview' || tab === 'Wallet' ? db.from('wallets').select('id,balance').eq('type', 'agent').eq('owner_id', userId).maybeSingle() : null,
       tab === 'Overview' ? db.from('agent_work_settings').select('latitude,longitude,accuracy_metres,on_duty').eq('agent_id', userId).maybeSingle() : null,
       tab === 'Overview' ? db.from('orders').select('order_financials(agent_fee_total_kobo,settlement_status)').eq('assigned_agent_id', userId).limit(100) : null,
       tab === 'Pricing' || tab === 'Overview' ? db.from('products').select('id,name,price,created_at,merchant:merchant_id(full_name)').eq('status', 'pending').order('created_at', { ascending: false }).range(page * 30, page * 30 + (tab === 'Overview' ? 7 : 29)) : null,
@@ -332,6 +333,14 @@ export function AgentDashboard({ userId, scrollToTop, openProfile, workspaceSwit
         <Button title="Open history" secondary action={() => navigate('History')} />
       </View>
     </> : null}
+    {tab === 'Wallet' && data ? <DeviceAccessGate label="Agent wallet" autoPrompt={false}>
+      <View style={styles.card}>
+        <Text style={styles.label}>Agent wallet</Text>
+        <Text style={styles.heading}>{data.wallet ? money(data.wallet.balance) : 'Wallet unavailable'}</Text>
+        <Text style={styles.body}>Settled commissions available for withdrawal to your verified bank account.</Text>
+        {data.wallet ? <Button title="Withdraw to bank" action={() => router.push({ pathname: '/role-wallet', params: { type: 'agent' } })} /> : null}
+      </View>
+    </DeviceAccessGate> : null}
     {(tab === 'Orders' || tab === 'History') && data ? <>
       {tab === 'Orders' ? <View style={styles.row}>{['All', 'Offers', 'Merchant', 'Dispatch'].map((name) => <Button key={name} title={name} secondary={filter !== name}
         action={() => { setFilter(name); setOrder(null); setPage(0); }} />)}</View> : null}
