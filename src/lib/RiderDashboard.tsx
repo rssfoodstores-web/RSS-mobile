@@ -177,7 +177,7 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
   useWorkspaceBack(goBack);
 
   function toggleAvailability() {
-    if (availabilityBusy) return;
+    if (availabilityBusy && !online) return;
     setLocationError('');
     setOffersError('');
     setOffers([]);
@@ -236,7 +236,7 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
         <Text style={styles.body}>{online ? 'Your location updates while the Rider workspace is open.' : 'Go online to share your location and find nearby deliveries.'}</Text>
         <View style={styles.row}>
           <Button title={availabilityBusy ? 'Updating…' : online ? 'Go offline' : 'Go online'} secondary={online}
-            disabled={availabilityBusy} action={toggleAvailability} />
+            disabled={availabilityBusy && !online} action={toggleAvailability} />
           <Button title="Refresh deliveries" disabled={deliveries.loading} secondary action={() => {
             deliveries.retry(); refreshOffers.current?.();
           }} />
