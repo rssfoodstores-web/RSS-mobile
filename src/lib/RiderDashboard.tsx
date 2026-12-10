@@ -298,7 +298,7 @@ export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwit
       </View>
     </> : null}
     {screen === 'Overview' ? <DeviceAccessGate label="Rider earnings" autoPrompt={false}>
-      <RiderEarnings userId={userId} openProfile={openProfile} />
+      <RiderEarnings userId={userId} openProfile={openProfile} openDeliveries={() => navigate('Deliveries')} />
     </DeviceAccessGate> : null}
     {screen === 'Messages' ? <WorkspaceMessages role="rider" userId={userId} initialOrder={chatId} scrollToTop={scrollToTop} /> : null}
     {screen === 'Referrals' ? <MerchantReferrals /> : null}
@@ -434,22 +434,33 @@ function Call({ name, phone }: { name: string; phone?: string | null }) {
   }} />;
 }
 
-function RiderEarnings({ userId, openProfile }: { userId: string; openProfile: () => void }) {
+function RiderEarnings({ userId, openProfile, openDeliveries }: { userId: string; openProfile: () => void; openDeliveries: () => void }) {
   const load = useCallback(() => loadRiderEarnings(userId), [userId]);
   const { data, loading, error, retry } = usePublicData(load, null);
   return <>
     {loading ? <Text style={styles.body}>Loading rider earnings…</Text> : null}
     {error ? <Text style={styles.error}>{error}</Text> : null}
     {data ? <>
-      {([{ title: 'Today', trips: data.dayTrips, earned: data.todayEarnings }, { title: 'Last 7 days', trips: data.weekTrips, earned: data.weekEarnings }]).map((period) =>
-        <View style={styles.card} key={period.title}>
-          <Text style={styles.label}>{period.title}</Text>
-          <Text style={styles.body}>Completed deliveries · {period.trips ?? 'Unavailable'}</Text>
-          <Text style={styles.heading}>{payout(period.earned)}</Text>
-        </View>)}
+      <View style={rider.overviewHero}>
+        <Text style={rider.overviewEyebrow}>YOUR RIDER PROGRESS</Text>
+        <Text style={rider.overviewTitle}>{data.dayTrips ? 'You are moving orders forward.' : 'Ready for your next delivery?'}</Text>
+        <Text style={rider.overviewCopy}>Use today’s progress and earnings to decide when to go online and accept another delivery.</Text>
+        <Button title="View delivery queue" action={openDeliveries} />
+      </View>
+      <View style={rider.metricGrid}>
+        <View style={rider.metric}><Text style={rider.metricValue}>{data.dayTrips ?? '—'}</Text><Text style={rider.metricLabel}>Today’s trips</Text></View>
+        <View style={rider.metric}><Text style={rider.metricValue}>{payout(data.todayEarnings)}</Text><Text style={rider.metricLabel}>Today’s earnings</Text></View>
+        <View style={rider.metric}><Text style={rider.metricValue}>{data.weekTrips ?? '—'}</Text><Text style={rider.metricLabel}>Last 7 days</Text></View>
+      </View>
       <View style={styles.card}>
-        <Text style={styles.label}>Rider wallet balance</Text><Text style={styles.heading}>{payout(data.balance)}</Text>
-        <Text style={styles.body}>All-time deliveries completed · {data.allTrips ?? 'Unavailable'}</Text>
+        <View style={rider.between}><Text style={styles.label}>Rider wallet balance</Text><Text style={rider.pill}>Available</Text></View>
+        <Text style={styles.heading}>{payout(data.balance)}</Text>
+        <Text style={styles.body}>Your settled rider earnings. Last 7 days earned {payout(data.weekEarnings)}.</Text>
+      </View>
+      <View style={styles.card}>
+        <Text style={styles.label}>Delivery history</Text>
+        <Text style={styles.body}>{data.allTrips ?? 'Unavailable'} completed deliveries all time.</Text>
+        <Text style={styles.body}>Keep location on while working so nearby requests can reach you.</Text>
       </View>
     </> : null}
     <Button title="Refresh overview" secondary disabled={loading} action={retry} />
@@ -468,6 +479,14 @@ const rider = StyleSheet.create({
   tab: { flex: 1, minHeight: 50, justifyContent: 'center', alignItems: 'center', gap: 4, borderRadius: 10 },
   selected: { backgroundColor: '#ffe9d6' },
   tabText: { fontSize: 11, fontWeight: '700', color: '#443950' },
+  overviewHero: { backgroundColor: '#282045', borderRadius: 19, padding: 18, gap: 8 },
+  overviewEyebrow: { color: '#ffbc86', fontSize: 11, letterSpacing: 1.3, fontWeight: '800' },
+  overviewTitle: { color: 'white', fontSize: 23, lineHeight: 28, fontWeight: '800' },
+  overviewCopy: { color: '#efe8f4', fontSize: 14, lineHeight: 20, marginBottom: 4 },
+  metricGrid: { flexDirection: 'row', gap: 8 },
+  metric: { flex: 1, minHeight: 86, justifyContent: 'center', padding: 12, borderRadius: 14, backgroundColor: '#fff1e2', gap: 4 },
+  metricValue: { color: '#282045', fontSize: 18, fontWeight: '800' },
+  metricLabel: { color: '#645a70', fontSize: 11, fontWeight: '700' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
   pill: { paddingVertical: 5, paddingHorizontal: 9, borderRadius: 9, overflow: 'hidden', backgroundColor: '#eee8f5', color: '#49326a', fontWeight: '700' },
   online: { backgroundColor: '#daefe2', color: '#145839' },
