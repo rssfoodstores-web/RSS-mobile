@@ -506,6 +506,19 @@ const agent = StyleSheet.create({
   progressComplete: { backgroundColor: '#f58220' },
 });
 
+const messageWorkspace = StyleSheet.create({
+  hero: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: '#211b43', padding: 18, borderRadius: 20 },
+  heroIcon: { backgroundColor: '#3b305d', borderRadius: 13, padding: 10 },
+  flex: { flex: 1 },
+  eyebrow: { color: '#ffbc86', fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
+  heroTitle: { color: 'white', fontSize: 25, fontWeight: '800', marginVertical: 3 },
+  heroBody: { color: '#e2ddef', fontSize: 13, lineHeight: 18 },
+  unread: { alignItems: 'center', backgroundColor: '#ffead8', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 8 },
+  unreadValue: { color: '#833808', fontSize: 19, fontWeight: '800' },
+  unreadLabel: { color: '#833808', fontSize: 10, fontWeight: '700' },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+});
+
 export function WorkspaceMessages({ role, userId, initialOrder, scrollToTop }: {
   role: 'agent' | 'merchant' | 'rider'; userId: string; initialOrder: string | null; scrollToTop: () => void;
 }) {
@@ -521,8 +534,21 @@ export function WorkspaceMessages({ role, userId, initialOrder, scrollToTop }: {
   }, [role, userId]);
   const { data, loading, error, retry } = usePublicData(load, []);
   const thread = data.find((item) => item.order_id === selected);
+  const unread = data.reduce((total, item) => total + (item.unread_count || 0), 0);
+  const audience = role === 'rider' ? 'customers, merchants, and the agent on each delivery.'
+    : role === 'merchant' ? 'customers, riders, and your order team.' : 'merchants, riders, and customers.';
   return <>
-    <Button title="Refresh inbox" secondary disabled={loading} action={retry} />
+    <View style={messageWorkspace.hero}>
+      <View style={messageWorkspace.heroIcon}><Ionicons name="chatbubbles-outline" size={24} color="#ffbc86" /></View>
+      <View style={messageWorkspace.flex}>
+        <Text style={messageWorkspace.eyebrow}>DELIVERY COMMUNICATIONS</Text>
+        <Text style={messageWorkspace.heroTitle}>Messages</Text>
+        <Text style={messageWorkspace.heroBody}>Keep {audience}</Text>
+      </View>
+      <View style={messageWorkspace.unread}><Text style={messageWorkspace.unreadValue}>{unread}</Text><Text style={messageWorkspace.unreadLabel}>unread</Text></View>
+    </View>
+    <View style={messageWorkspace.actions}><Text style={styles.label}>{data.length ? `${data.length} conversation${data.length === 1 ? '' : 's'}` : 'Inbox'}</Text>
+      <Button title="Refresh" secondary disabled={loading} action={retry} /></View>
     {loading ? <Text style={styles.body}>Loading messages…</Text> : null}
     {error ? <Text style={styles.error}>{error}</Text> : null}
     {!loading && !error && !data.length ? <Text style={styles.body}>No order conversations yet.</Text> : null}
