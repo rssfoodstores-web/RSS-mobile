@@ -3,7 +3,7 @@ import { useWorkspaceBack, useWorkspaceSections } from './workspaceNavigation';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { useFocusEffect } from 'expo-router';
-import { Component, useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
+import { Component, useCallback, useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Alert, AppState, Linking, Platform, StyleSheet } from 'react-native';
 import { WorkspaceMessages } from './AgentDashboard';
 import { backend, message, money } from './backend';
@@ -22,8 +22,8 @@ const short = (id: string) => '#' + id.slice(0, 8).toUpperCase();
 const status = (value: string | null) => value?.replaceAll('_', ' ') || 'Unknown';
 const payout = (value: number | null) => value == null ? 'Unavailable' : money(value);
 
-export function RiderDashboard({ userId, scrollToTop, openProfile }: {
-  userId: string; scrollToTop: () => void; openProfile: () => void;
+export function RiderDashboard({ userId, scrollToTop, openProfile, workspaceSwitcher }: {
+  userId: string; scrollToTop: () => void; openProfile: () => void; workspaceSwitcher: ReactNode;
 }) {
   const sections = useWorkspaceSections<Screen>('Deliveries');
   const screen = sections.section;
@@ -187,6 +187,7 @@ export function RiderDashboard({ userId, scrollToTop, openProfile }: {
 
   return <>
     {sections.previous ? <Button title={'Back to ' + sections.previous} secondary action={goBack} /> : null}
+    <View style={rider.workspace}>{workspaceSwitcher}</View>
     <View style={rider.hero}>
       <Text style={rider.eyebrow}>RIDER WORKSPACE</Text>
       <Text style={rider.title}>{screen === 'Deliveries' ? 'Delivery queue' : screen}</Text>
@@ -431,6 +432,7 @@ function RiderEarnings({ userId, openProfile }: { userId: string; openProfile: (
 }
 
 const rider = StyleSheet.create({
+  workspace: { flexDirection: 'row', justifyContent: 'flex-end', minHeight: 42 },
   hero: { backgroundColor: '#282045', padding: 19, borderRadius: 21, gap: 5 },
   eyebrow: { color: '#ffbc86', fontSize: 11, letterSpacing: 1.4, fontWeight: '800' },
   title: { color: 'white', fontSize: 28, fontWeight: '800' },

@@ -41,14 +41,15 @@ function Workspace({ userId, role }: { userId: string; role?: string }) {
       workspaceSwitcher={<DashboardSwitcher current="merchant" compact rolePill {...dashboards} />} />
   </Page>;
   return <Page scrollRef={scroll}>
-    <Stack.Screen options={{ headerShown: true, title: selected.title + ' dashboard', headerRight: () =>
+    <Stack.Screen options={{ headerShown: selected.id !== 'rider', title: selected.title + ' dashboard', headerRight: () =>
       <Pressable accessibilityRole="button" hitSlop={10} onPress={openProfile}><Text style={styles.link}>Profile</Text></Pressable>,
     }} />
     <DashboardSwitcher key={selected.id} current={selected.id} compact={selected.status === 'approved'} {...dashboards} />
     {selected.id === 'agent' && selected.status === 'approved' ? <AgentDashboard userId={userId}
       scrollToTop={() => scroll.current?.scrollTo({ y: 0, animated: true })} openProfile={openProfile} />
       : selected.id === 'rider' && selected.status === 'approved' ? <RiderDashboard userId={userId}
-          scrollToTop={() => scroll.current?.scrollTo({ y: 0, animated: true })} openProfile={openProfile} /> : <>
+          scrollToTop={() => scroll.current?.scrollTo({ y: 0, animated: true })} openProfile={openProfile}
+          workspaceSwitcher={<DashboardSwitcher current="rider" compact rolePill {...dashboards} />} /> : <>
     <Text style={styles.heading}>{selected.title} overview</Text>
     <View style={styles.card}>
       <Text style={styles.label}>Application status</Text>
