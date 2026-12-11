@@ -13,7 +13,12 @@ import { FeaturedAds } from './FeaturedAds';
 import { PlacedPromotions, PromotionCard, useLivePromotionCampaigns } from './PromotionCard';
 import { Button, Page, styles } from './ui';
 
-type Hero = { title: string; media_url: string; button_text: string | null; button_url: string | null };
+type Hero = {
+  title: string;
+  media_url: string;
+  button_text: string | null;
+  button_url: string | null;
+};
 
 const categories = [
   ['All Products', null], ['Fresh Produce', 'fresh_produce'], ['Tubers & Flours', 'tubers'],
@@ -101,21 +106,36 @@ export function Catalog({ initialMode = 'retail' }: { initialMode?: 'retail' | '
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    void backend().from('hero_carousel_slides').select('title,media_url,button_text,button_url')
-      .eq('placement', 'storefront').eq('is_active', true).eq('media_type', 'image')
-      .or('marketing_mode.is.null,marketing_mode.not.in.(cook_off,discount_bundles)')
-      .order('sort_order').order('created_at').limit(1).maybeSingle().then(({ data }) => {
-        if (!active || !data?.media_url) return;
-        try {
-          const media = new URL(data.media_url, 'https://www.myrss.com.ng');
-          if (/^\/(cook-off|discount-bundles)(\/|$)/.test(new URL(data.button_url ?? '/', 'https://www.myrss.com.ng').pathname)) return;
+    void Promise.all([
+      backend().from('hero_carousel_slides').select('title,media_url,button_text,button_url,marketing_mode')
+        .eq('placement', 'storefront').eq('is_active', true).eq('media_type', 'image')
+        .or('marketing_mode.is.null,marketing_mode.not.in.(cook_off,discount_bundles)')
+        .order('sort_order').order('created_at').limit(1).maybeSingle(),
+      backend().from('app_settings').select('value').eq('key', 'storefront_hero_default_slide').maybeSingle(),
+    ]).then(([slideResponse, settingResponse]) => {
+      const setting = settingResponse.data?.value;
+      const fallback = setting && typeof setting === 'object' && !Array.isArray(setting)
+        ? setting as Record<string, unknown>
+        : null;
+      const data = slideResponse.data?.media_url ? slideResponse.data : fallback;
+      if (!active || !data || typeof data.media_url !== 'string' || !data.media_url) return;
+      if (data.marketing_mode === 'cook_off' || data.marketing_mode === 'discount_bundles') return;
+      try {
+        const media = new URL(data.media_url, 'https://www.myrss.com.ng');
+        const buttonUrl = new URL(typeof data.button_url === 'string' ? data.button_url : '/', 'https://www.myrss.com.ng');
+        if (/^\/(cook-off|discount-bundles)(\/|$)/.test(buttonUrl.pathname)) return;
         if (media.protocol === 'https:' && !media.username && !media.password) {
-            setHero({ ...data, media_url: media.href });
-          }
-        } catch {
-          // Leave the bundled storefront banner visible if the remote URL is invalid.
+          setHero({
+            title: typeof data.title === 'string' ? data.title : 'Fresh and healthy food',
+            media_url: media.href,
+            button_text: typeof data.button_text === 'string' ? data.button_text : 'Shop now',
+            button_url: typeof data.button_url === 'string' ? data.button_url : '/retail',
+          });
         }
-      });
+      } catch {
+        // Leave the bundled storefront banner visible if the remote URL is invalid.
+      }
+    });
     return () => { active = false; };
   }, []);
 
